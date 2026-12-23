@@ -39,11 +39,16 @@ jobs:
         id: version
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
           set -euo pipefail
 
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            app_version="v${{ github.event.inputs.version }}"
+          if [ -n "$INPUT_VERSION" ]; then
+            if ! [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Invalid version '$INPUT_VERSION', expected X.Y.Z"
+              exit 1
+            fi
+            app_version="v$INPUT_VERSION"
             echo "Using manual release version: $app_version"
           else
             latest_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "dev")
@@ -101,11 +106,6 @@ jobs:
             if [ ! -e /var/run/docker.sock ]; then
               echo "Docker socket does not exist at /var/run/docker.sock"
               exit 1
-            fi
-
-            if [ ! -w /var/run/docker.sock ]; then
-              echo "Current user does not have write access to Docker socket."
-              sudo chmod 666 /var/run/docker.sock
             fi
 
             if ! groups $USER | grep -q docker; then
@@ -204,9 +204,14 @@ jobs:
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            VERSION="${{ github.event.inputs.version }}"
+          if [ -n "$INPUT_VERSION" ]; then
+            if ! [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Invalid version '$INPUT_VERSION', expected X.Y.Z"
+              exit 1
+            fi
+            VERSION="$INPUT_VERSION"
             echo "Manual release triggered for version: $VERSION"
 
             if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
