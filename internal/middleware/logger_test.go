@@ -1,41 +1,86 @@
 package middleware
 
-import "testing"
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http/httptest"
+	"testing"
 
-func TestMaskAPIKey_Long(t *testing.T) {
-	apiKey := "1234567890ABCDEF"
-	masked := maskAPIKey(apiKey)
-	expectedPrefix := "12345"
-	expectedSuffix := "BCDEF"
-	if masked[:5] != expectedPrefix {
-		t.Errorf("Expected prefix %q, got %q", expectedPrefix, masked[:5])
-	}
-	if masked[len(masked)-5:] != expectedSuffix {
-		t.Errorf("Expected suffix %q, got %q", expectedSuffix, masked[len(masked)-5:])
-	}
+	"github.com/gofiber/fiber/v2"
+	fiberrecover "github.com/gofiber/fiber/v2/middleware/recover"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestLogger_DoesNotLogAPIKey(t *testing.T) {
+	var buf bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	defer slog.SetDefault(prev)
+
+	app := fiber.New()
+	app.Use(Logger())
+	app.Get("/", func(c *fiber.Ctx) error { return c.SendStatus(fiber.StatusOK) })
+
+	req := httptest.NewRequest("GET", "/", nil)
+	req.Header.Set("X-API-Key", "super-secret-api-key-value")
+
+	_, err := app.Test(req)
+	require.NoError(t, err)
+
+	out := buf.String()
+	assert.Contains(t, out, "api_key_present=true")
+	assert.NotContains(t, out, "super")
+	assert.NotContains(t, out, "value")
 }
 
-func TestMaskAPIKey_Short(t *testing.T) {
-	apiKey := "short"
-	masked := maskAPIKey(apiKey)
-	if masked != apiKey {
-		t.Errorf("Expected %q, got %q", apiKey, masked)
-	}
+func TestLogger_NoAPIKey(t *testing.T) {
+	var buf bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	defer slog.SetDefault(prev)
+
+	app := fiber.New()
+	app.Use(Logger())
+	app.Get("/", func(c *fiber.Ctx) error { return c.SendStatus(fiber.StatusOK) })
+
+	_, err := app.Test(httptest.NewRequest("GET", "/", nil))
+	require.NoError(t, err)
+
+	assert.Contains(t, buf.String(), "api_key_present=false")
 }
 
-func TestMaskAPIKey_ExactlyTen(t *testing.T) {
-	apiKey := "1234567890"
-	masked := maskAPIKey(apiKey)
-	if masked != apiKey {
-		t.Errorf("Expected %q unchanged, got %q", apiKey, masked)
-	}
-}
+func TestLogger_LogsStatusSentToClient(t *testing.T) {
+	app := fiber.New()
+	app.Use(Logger())
+	app.Use(fiberrecover.New())
+	app.Get("/ok", func(c *fiber.Ctx) error { return c.SendStatus(fiber.StatusOK) })
+	app.Get("/limited", func(c *fiber.Ctx) error { return c.SendStatus(fiber.StatusTooManyRequests) })
+	app.Get("/error", func(c *fiber.Ctx) error { return errors.New("boom") })
+	app.Get("/panic", func(c *fiber.Ctx) error { panic("boom") })
 
-func TestMaskAPIKey_Eleven(t *testing.T) {
-	apiKey := "12345678901"
-	masked := maskAPIKey(apiKey)
-	expected := "12345" + "*" + "78901"
-	if masked != expected {
-		t.Errorf("Expected %q, got %q", expected, masked)
+	tests := map[string]int{
+		"/ok":      fiber.StatusOK,
+		"/limited": fiber.StatusTooManyRequests,
+		"/error":   fiber.StatusInternalServerError,
+		"/panic":   fiber.StatusInternalServerError,
+		"/missing": fiber.StatusNotFound,
+	}
+
+	for path, want := range tests {
+		t.Run(path, func(t *testing.T) {
+			var buf bytes.Buffer
+			prev := slog.Default()
+			slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+			defer slog.SetDefault(prev)
+
+			resp, err := app.Test(httptest.NewRequest("GET", path, nil))
+			require.NoError(t, err)
+
+			assert.Equal(t, want, resp.StatusCode)
+			assert.Contains(t, buf.String(), fmt.Sprintf("status=%d", want))
+		})
 	}
 }

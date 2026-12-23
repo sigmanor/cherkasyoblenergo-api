@@ -46,7 +46,11 @@ func runServer() error {
 
 	rateLimiter := middleware.NewIPRateLimiter(db, cfg.RateLimitPerMinute)
 
-	fiberConfig := fiber.Config{}
+	fiberConfig := fiber.Config{
+		// Without validation c.IP() returns the raw proxy header, which lets
+		// clients put arbitrary strings into the rate limiter key.
+		EnableIPValidation: true,
+	}
 	switch cfg.ProxyMode {
 	case "cloudflare":
 		fiberConfig.EnableTrustedProxyCheck = true
@@ -63,11 +67,13 @@ func runServer() error {
 	}
 
 	app := fiber.New(fiberConfig)
+	// Logger goes first so that rejected requests and recovered panics are logged too.
+	app.Use(middleware.Logger())
 	app.Use(fiberrecover.New())
 	app.Use(middleware.HTTPSEnforcement())
-	app.Use(middleware.APIKeyAuth(cfg.APIKey))
+	// Rate limiting runs before auth so API key guessing is throttled too.
 	app.Use(rateLimiter.Middleware())
-	app.Use(middleware.Logger())
+	app.Use(middleware.APIKeyAuth(cfg.APIKey))
 
 	api := app.Group("/cherkasyoblenergo/api")
 	api.Get("/", handlers.GetAPIInfo())
