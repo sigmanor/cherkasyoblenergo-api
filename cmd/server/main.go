@@ -23,6 +23,17 @@ import (
 	gormlogger "gorm.io/gorm/logger"
 )
 
+func registerMiddleware(app *fiber.App, apiKey string, rateLimiter *middleware.IPRateLimiter) {
+	// Logger goes first so that rejected requests and recovered panics are logged too.
+	app.Use(middleware.Logger())
+	app.Use(fiberrecover.New())
+	app.Use(middleware.HTTPSEnforcement())
+	// Auth goes before the rate limiter, which writes to the database on every request:
+	// requests without a valid key must not reach it.
+	app.Use(middleware.APIKeyAuth(apiKey))
+	app.Use(rateLimiter.Middleware())
+}
+
 func runServer() error {
 	cfg, err := config.LoadConfig(".")
 	if err != nil {
@@ -67,13 +78,7 @@ func runServer() error {
 	}
 
 	app := fiber.New(fiberConfig)
-	// Logger goes first so that rejected requests and recovered panics are logged too.
-	app.Use(middleware.Logger())
-	app.Use(fiberrecover.New())
-	app.Use(middleware.HTTPSEnforcement())
-	// Rate limiting runs before auth so API key guessing is throttled too.
-	app.Use(rateLimiter.Middleware())
-	app.Use(middleware.APIKeyAuth(cfg.APIKey))
+	registerMiddleware(app, cfg.APIKey, rateLimiter)
 
 	api := app.Group("/cherkasyoblenergo/api")
 	api.Get("/", handlers.GetAPIInfo())

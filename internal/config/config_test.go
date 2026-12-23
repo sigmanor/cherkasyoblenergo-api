@@ -106,6 +106,7 @@ func TestLoadConfig_MissingFile_UsesEnvironment(t *testing.T) {
 	t.Setenv("DB_NAME", "/app/db/env.db")
 	t.Setenv("API_KEY", "env-secret-key")
 	t.Setenv("PROXY_MODE", "cloudflare")
+	t.Setenv("RATE_LIMIT_PER_MINUTE", "")
 
 	tempDir, err := os.MkdirTemp("", "configtest")
 	if err != nil {

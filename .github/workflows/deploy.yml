@@ -44,8 +44,8 @@ jobs:
           set -euo pipefail
 
           if [ -n "$INPUT_VERSION" ]; then
-            if ! [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "Invalid version '$INPUT_VERSION', expected X.Y.Z"
+            if ! [[ "$INPUT_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+              echo "Invalid version '$INPUT_VERSION', expected X.Y.Z without leading zeros"
               exit 1
             fi
             app_version="v$INPUT_VERSION"
@@ -207,8 +207,8 @@ jobs:
           INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
           if [ -n "$INPUT_VERSION" ]; then
-            if ! [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "Invalid version '$INPUT_VERSION', expected X.Y.Z"
+            if ! [[ "$INPUT_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+              echo "Invalid version '$INPUT_VERSION', expected X.Y.Z without leading zeros"
               exit 1
             fi
             VERSION="$INPUT_VERSION"

@@ -42,7 +42,7 @@ func GetAPIInfo() fiber.Handler {
 							"name":        "limit",
 							"type":        "integer",
 							"required":    false,
-							"description": "Number of records to return (for latest_n and by_schedule_date options)",
+							"description": fmt.Sprintf("Number of records to return, up to %d (for latest_n and by_schedule_date options)", maxLimit),
 						},
 						{
 							"name":        "queue",
