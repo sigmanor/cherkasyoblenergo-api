@@ -59,7 +59,10 @@ func ConnectDB(cfg config.Config) (*gorm.DB, error) {
 		return nil, fmt.Errorf("database path validation failed: %w", err)
 	}
 
-	dsn := fmt.Sprintf("%s?_journal_mode=WAL&_busy_timeout=5000&_loc=Local", dbPath)
+	// _txlock=immediate takes the write lock when a transaction starts. With the default
+	// deferred lock, a transaction that reads before it writes fails at once with
+	// "database is locked" if another write lands in between, and _busy_timeout is ignored.
+	dsn := fmt.Sprintf("%s?_journal_mode=WAL&_busy_timeout=5000&_txlock=immediate&_loc=Local", dbPath)
 	dialector := sqlite.Open(dsn)
 	log.Printf("Using SQLite database at: %s", dbPath)
 
