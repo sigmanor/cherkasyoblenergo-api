@@ -53,7 +53,7 @@ Feel free to use it for your projects. However, please note that this instance i
 
 2. **Configure environment variables**
 
-   Create a `.env` file in the root directory. See the table below for all available options:
+   Create a `.env` file in the root directory or set the same names as environment variables. See the table below for all available options:
 
    | Variable | Required | Default | Description |
    |----------|----------|---------|-------------|
@@ -101,7 +101,7 @@ Retrieve scheduling records based on filter options.
 |-----------|----------|-------------|
 | `option` | Yes | `all`, `latest_n`, `by_date`, or `by_schedule_date` |
 | `date` | For `by_date`, `by_schedule_date` | `YYYY-MM-DD`, `today`, or `tomorrow` |
-| `limit` | For `latest_n` | Integer > 0 |
+| `limit` | For `latest_n` | Integer from 1 to 1000 |
 | `queue` | No | Comma-separated queue identifiers (e.g., `3_2` or `4_1,3_1`) |
 
 #### Filter Options

@@ -76,6 +76,9 @@ func GetAPIInfo() fiber.Handler {
 	}
 }
 
+// maxLimit caps the limit parameter (roughly a year of schedules).
+const maxLimit = 1000
+
 type ScheduleFilter struct {
 	Option string `json:"option"`
 	Date   string `json:"date"`
@@ -274,6 +277,9 @@ func GetSchedule(db *gorm.DB) fiber.Handler {
 			limit, err := strconv.Atoi(limitStr)
 			if err != nil {
 				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid limit parameter, expected integer value"})
+			}
+			if limit > maxLimit {
+				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": fmt.Sprintf("Invalid limit value, it must not exceed %d", maxLimit)})
 			}
 			filter.Limit = limit
 		}
