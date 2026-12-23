@@ -168,6 +168,8 @@ const bodyCheckWindow = 48 * time.Hour
 
 var nowFunc = time.Now
 
+const maxResponseBodySize = 10 << 20
+
 type postSummary struct {
 	ID          int    `json:"id"`
 	Title       string `json:"title"`
@@ -401,9 +403,12 @@ func fetchJSON(ctx context.Context, client *http.Client, rawURL string, out inte
 		return fmt.Errorf("unexpected status code %d", resp.StatusCode)
 	}
 
-	body, err := io.ReadAll(resp.Body)
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBodySize+1))
 	if err != nil {
 		return fmt.Errorf("failed to read response body: %w", err)
+	}
+	if len(body) > maxResponseBodySize {
+		return fmt.Errorf("response body exceeds %d bytes", maxResponseBodySize)
 	}
 
 	if err := json.Unmarshal(body, out); err != nil {

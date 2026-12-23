@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"log"
 	"strings"
 
@@ -38,11 +39,26 @@ func LoadConfig(path string) (config Config, err error) {
 	viper.SetDefault("NEWS_URL", DefaultNewsURL)
 	viper.SetDefault("PROXY_MODE", "none")
 
+	// AutomaticEnv alone is not enough for Unmarshal: keys without a default
+	// (DB_NAME, API_KEY) would be ignored when there is no .env file.
+	for _, key := range []string{
+		"DB_NAME", "SERVER_PORT", "LOG_LEVEL", "NEWS_URL",
+		"RATE_LIMIT_PER_MINUTE", "API_KEY", "PROXY_MODE",
+	} {
+		if err = viper.BindEnv(key); err != nil {
+			return
+		}
+	}
 	viper.AutomaticEnv()
 
-	err = viper.ReadInConfig()
-	if err != nil {
-		return
+	// The .env file is optional: in Docker the variables come from env_file.
+	if err = viper.ReadInConfig(); err != nil {
+		var notFound viper.ConfigFileNotFoundError
+		if !errors.As(err, &notFound) {
+			return
+		}
+		log.Println("No .env config file found, using environment variables")
+		err = nil
 	}
 
 	err = viper.Unmarshal(&config)

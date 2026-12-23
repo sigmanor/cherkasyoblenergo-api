@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"bytes"
 	"context"
 	"net/http"
 	"net/http/httptest"
@@ -291,4 +292,18 @@ func TestParseScheduleData_DetectsScheduleBodies(t *testing.T) {
 			assert.Equal(t, tt.want, hasScheduleData(parseScheduleData(tt.html)))
 		})
 	}
+}
+
+func TestFetchJSON_RejectsOversizedBody(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"success":true,"pad":"`))
+		_, _ = w.Write(bytes.Repeat([]byte("a"), maxResponseBodySize))
+		_, _ = w.Write([]byte(`"}`))
+	}))
+	defer server.Close()
+
+	var out postsListResponse
+	err := fetchJSON(context.Background(), server.Client(), server.URL, &out)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "exceeds")
 }

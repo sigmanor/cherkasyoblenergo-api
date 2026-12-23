@@ -794,6 +794,37 @@ func TestGetSchedule_InvalidLimit(t *testing.T) {
 	assert.Contains(t, errorResponse, "error")
 }
 
+func TestGetSchedule_LimitTooLarge(t *testing.T) {
+	db := setupTestDB()
+	app := fiber.New()
+	app.Get("/schedule", GetSchedule(db))
+
+	tests := []struct {
+		name   string
+		option string
+		limit  string
+		status int
+	}{
+		{"latest_n at max", "latest_n", "1000", fiber.StatusOK},
+		{"latest_n above max", "latest_n", "1001", fiber.StatusBadRequest},
+		{"by_schedule_date above max", "by_schedule_date", "1001", fiber.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := newGetScheduleRequest(map[string]string{
+				"option": tt.option,
+				"date":   "today",
+				"limit":  tt.limit,
+			})
+
+			resp, err := app.Test(req)
+			assert.NoError(t, err)
+			assert.Equal(t, tt.status, resp.StatusCode)
+		})
+	}
+}
+
 func TestGetSchedule_ByScheduleDate_Success(t *testing.T) {
 	db := setupTestDB()
 	app := fiber.New()

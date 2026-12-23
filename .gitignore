@@ -9,3 +9,7 @@ security.log
 *.db-shm
 *.db-wal
 .osgrep
+*.asc
+gpg-ownertrust.txt
+scratch_poc/
+*.log

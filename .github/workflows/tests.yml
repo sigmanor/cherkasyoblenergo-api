@@ -1,6 +1,7 @@
 name: Tests
 
 on:
+  pull_request:
   push:
     branches:
       - main
@@ -14,4 +15,4 @@ jobs:
       - name: Install Go dependencies
         run: go mod download
       - name: Run Go tests
-        run: go test ./...
+        run: go test -race ./...
