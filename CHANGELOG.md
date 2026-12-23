@@ -1,3 +1,14 @@
+## [2.8.3](https://github.com/Sigmanor/cherkasyoblenergo-api/compare/v2.8.2...v2.8.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **api:** cap the limit parameter and the upstream response size ([7bbb41c](https://github.com/Sigmanor/cherkasyoblenergo-api/commit/7bbb41ce70de7131c00f05b6359ffb8e1884e9cb))
+* **database:** take the write lock at transaction start to avoid "database is locked" ([4af3a1f](https://github.com/Sigmanor/cherkasyoblenergo-api/commit/4af3a1fe04088bfc50cb6ff4f606554395f9d04a))
+* **docker:** keep .env out of the image and update Alpine to 3.24 ([eb5885c](https://github.com/Sigmanor/cherkasyoblenergo-api/commit/eb5885c5402924474a8d9d3b2a00d19d28e8932f))
+* **middleware:** check the API key before the rate limiter and test the order ([ed33075](https://github.com/Sigmanor/cherkasyoblenergo-api/commit/ed3307553c3f6fdb7c73340ad81489ff4e08d438))
+* **middleware:** log real response statuses and rejected requests, validate client IPs ([79cf315](https://github.com/Sigmanor/cherkasyoblenergo-api/commit/79cf3156ef3b5ce964cc376ea310c69548f772a2))
+
 ## [2.8.2](https://github.com/Sigmanor/cherkasyoblenergo-api/compare/v2.8.1...v2.8.2) (2026-11-10)
 
 
