@@ -99,9 +99,13 @@ SERVER_PORT=8080
 	}
 }
 
-func TestLoadConfig_MissingFile(t *testing.T) {
+func TestLoadConfig_MissingFile_UsesEnvironment(t *testing.T) {
 	viper.Reset()
 	defer viper.Reset()
+
+	t.Setenv("DB_NAME", "/app/db/env.db")
+	t.Setenv("API_KEY", "env-secret-key")
+	t.Setenv("PROXY_MODE", "cloudflare")
 
 	tempDir, err := os.MkdirTemp("", "configtest")
 	if err != nil {
@@ -109,9 +113,22 @@ func TestLoadConfig_MissingFile(t *testing.T) {
 	}
 	defer os.RemoveAll(tempDir)
 
-	_, err = LoadConfig(tempDir)
-	if err == nil {
-		t.Errorf("expected error when .env file is missing, got nil")
+	cfg, err := LoadConfig(tempDir)
+	if err != nil {
+		t.Fatalf("expected no error when .env file is missing, got %v", err)
+	}
+
+	if cfg.DBName != "/app/db/env.db" {
+		t.Errorf("expected DBName from environment, got '%s'", cfg.DBName)
+	}
+	if cfg.APIKey != "env-secret-key" {
+		t.Errorf("expected APIKey from environment, got '%s'", cfg.APIKey)
+	}
+	if cfg.ProxyMode != "cloudflare" {
+		t.Errorf("expected ProxyMode from environment, got '%s'", cfg.ProxyMode)
+	}
+	if cfg.RateLimitPerMinute != 60 {
+		t.Errorf("expected default RateLimitPerMinute 60, got %d", cfg.RateLimitPerMinute)
 	}
 }
 
