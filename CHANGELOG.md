@@ -1,3 +1,10 @@
+# [2.9.0](https://github.com/Sigmanor/cherkasyoblenergo-api/compare/v2.8.3...v2.9.0) (2026-12-24)
+
+
+### Features
+
+* **docker:** add a health check ([15759b8](https://github.com/Sigmanor/cherkasyoblenergo-api/commit/15759b813f474fb0631ccc72766cd74f845cd339))
+
 ## [2.8.3](https://github.com/Sigmanor/cherkasyoblenergo-api/compare/v2.8.2...v2.8.3) (2026-12-23)
 
 
