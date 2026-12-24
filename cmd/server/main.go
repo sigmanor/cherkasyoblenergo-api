@@ -34,6 +34,25 @@ func registerMiddleware(app *fiber.App, apiKey string, rateLimiter *middleware.I
 	app.Use(rateLimiter.Middleware())
 }
 
+// registerHealthCheck goes before the middleware: Docker has no API key, and a check
+// every 30 seconds must not fill the request log.
+func registerHealthCheck(app *fiber.App, db *gorm.DB) {
+	app.Get("/healthz", func(c *fiber.Ctx) error {
+		ctx, cancel := context.WithTimeout(c.Context(), 5*time.Second)
+		defer cancel()
+		sqlDB, err := db.DB()
+		if err == nil {
+			var n int
+			err = sqlDB.QueryRowContext(ctx, "SELECT 1").Scan(&n)
+		}
+		if err != nil {
+			log.Printf("Health check failed: %v", err)
+			return c.SendStatus(fiber.StatusServiceUnavailable)
+		}
+		return c.SendString("ok")
+	})
+}
+
 func runServer() error {
 	cfg, err := config.LoadConfig(".")
 	if err != nil {
@@ -78,6 +97,7 @@ func runServer() error {
 	}
 
 	app := fiber.New(fiberConfig)
+	registerHealthCheck(app, db)
 	registerMiddleware(app, cfg.APIKey, rateLimiter)
 
 	api := app.Group("/cherkasyoblenergo/api")

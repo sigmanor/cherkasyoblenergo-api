@@ -85,3 +85,28 @@ func TestMiddleware_RateLimitedRequestIsLogged(t *testing.T) {
 	assert.Positive(t, limited)
 	assert.Equal(t, limited, bytes.Count(logs.Bytes(), []byte("status=429")))
 }
+
+func TestHealthCheckNeedsNoKeyAndIsNotLogged(t *testing.T) {
+	_, db, logs := setupApp(t, 1)
+	limiter := middleware.NewIPRateLimiter(db, 1)
+	defer limiter.Stop()
+	app := fiber.New()
+	registerHealthCheck(app, db)
+	registerMiddleware(app, testAPIKey, limiter)
+
+	health := func() int {
+		resp, err := app.Test(httptest.NewRequest("GET", "/healthz", nil))
+		require.NoError(t, err)
+		return resp.StatusCode
+	}
+	for i := 0; i < 3; i++ { // more often than the rate limit allows
+		assert.Equal(t, fiber.StatusOK, health())
+	}
+	assert.NotContains(t, logs.String(), "HTTP request")
+	assert.Equal(t, fiber.StatusUnauthorized, requestStatus(t, app, ""), "other routes still need a key")
+
+	sqlDB, err := db.DB()
+	require.NoError(t, err)
+	require.NoError(t, sqlDB.Close())
+	assert.Equal(t, fiber.StatusServiceUnavailable, health())
+}
