@@ -19,6 +19,12 @@ services:
       - ~/sqlite_db:/app/db
     env_file:
       - .env
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
     networks:
       - cherkasyoblenergo-network
       - think-root-network
