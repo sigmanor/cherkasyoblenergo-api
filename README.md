@@ -7,7 +7,7 @@
 [![Deploy](https://github.com/Sigmanor/cherkasyoblenergo-api/actions/workflows/deploy.yml/badge.svg)](https://github.com/Sigmanor/cherkasyoblenergo-api/actions/workflows/deploy.yml)
 [![Tests](https://github.com/Sigmanor/cherkasyoblenergo-api/actions/workflows/tests.yml/badge.svg)](https://github.com/Sigmanor/cherkasyoblenergo-api/actions/workflows/tests.yml)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/Sigmanor/cherkasyoblenergo-api)](https://go.dev/)
-[![License](https://img.shields.io/github/license/Think-Root/chappie_server)](LICENSE)
+[![License](https://img.shields.io/github/license/Sigmanor/cherkasyoblenergo-api)](LICENSE)
 [![Releases](https://img.shields.io/github/release/Sigmanor/cherkasyoblenergo-api.svg)](https://github.com/Sigmanor/cherkasyoblenergo-api/releases)
 [![Changelog](https://img.shields.io/badge/changelog-md-blue)](CHANGELOG.md)
 
@@ -40,7 +40,8 @@ Feel free to use it for your projects. However, please note that this instance i
 
 ### Prerequisites
 
-- Go 1.24 or higher
+- Go 1.25 or higher
+- A C compiler (e.g. gcc): the SQLite driver is built with CGO
 
 ### Setup
 

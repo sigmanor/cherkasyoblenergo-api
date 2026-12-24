@@ -7,7 +7,7 @@
 [![Deploy](https://github.com/Sigmanor/cherkasyoblenergo-api/actions/workflows/deploy.yml/badge.svg)](https://github.com/Sigmanor/cherkasyoblenergo-api/actions/workflows/deploy.yml)
 [![Tests](https://github.com/Sigmanor/cherkasyoblenergo-api/actions/workflows/tests.yml/badge.svg)](https://github.com/Sigmanor/cherkasyoblenergo-api/actions/workflows/tests.yml)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/Sigmanor/cherkasyoblenergo-api)](https://go.dev/)
-[![License](https://img.shields.io/github/license/Think-Root/chappie_server)](LICENSE)
+[![License](https://img.shields.io/github/license/Sigmanor/cherkasyoblenergo-api)](LICENSE)
 [![Releases](https://img.shields.io/github/release/Sigmanor/cherkasyoblenergo-api.svg)](https://github.com/Sigmanor/cherkasyoblenergo-api/releases)
 [![Changelog](https://img.shields.io/badge/changelog-md-blue)](CHANGELOG.md)
 
@@ -40,7 +40,8 @@ https://hue.pp.ua/cherkasyoblenergo/api/
 
 ### Вимоги
 
-- Go 1.24 або вище
+- Go 1.25 або вище
+- Компілятор C (наприклад, gcc): драйвер SQLite збирається через CGO
 
 ### Налаштування
 
@@ -101,7 +102,7 @@ GET /blackout-schedule
 |----------|--------------|------|
 | `option` | Так | `all`, `latest_n`, `by_date` або `by_schedule_date` |
 | `date` | Для `by_date`, `by_schedule_date` | `YYYY-MM-DD`, `today` або `tomorrow` |
-| `limit` | Для `latest_n` | Ціле число > 0 |
+| `limit` | Для `latest_n` | Ціле число від 1 до 1000 |
 | `queue` | Ні | Значення черг через кому (наприклад, `3_2` або `4_1,3_1`) |
 
 #### Опції фільтрації
