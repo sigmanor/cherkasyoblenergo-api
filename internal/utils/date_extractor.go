@@ -23,20 +23,26 @@ type token struct {
 	value string
 }
 
-func ExtractScheduleDateFromTitle(title string) string {
+// ExtractScheduleDateFromTitle returns the date from a title such as "Графік на
+// 1 січня". Titles have no year, so it is the one closest to the day the post was
+// published: a post of 31 December about 1 January is about the next year.
+func ExtractScheduleDateFromTitle(title string, published time.Time) string {
 	day, month, ok := extractDayAndMonth(title)
 	if !ok {
 		return ""
 	}
-
-	now := time.Now()
-	year := now.Year()
-
-	if month > int(now.Month()) {
-		year--
+	if published.IsZero() {
+		published = time.Now()
 	}
 
-	return fmt.Sprintf("%d-%02d-%02d", year, month, day)
+	var closest time.Time
+	for year := published.Year() - 1; year <= published.Year()+1; year++ {
+		date := time.Date(year, time.Month(month), day, 12, 0, 0, 0, published.Location())
+		if closest.IsZero() || date.Sub(published).Abs() < closest.Sub(published).Abs() {
+			closest = date
+		}
+	}
+	return fmt.Sprintf("%d-%02d-%02d", closest.Year(), month, day)
 }
 
 func tokenizeText(text string) []token {

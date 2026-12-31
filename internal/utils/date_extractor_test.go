@@ -6,13 +6,38 @@ import (
 	"time"
 )
 
+// midYear is in the same year as every date of the tests below, at most half a
+// year away from them.
+var midYear = time.Date(2025, 7, 2, 12, 0, 0, 0, time.UTC)
+
 func expectedScheduleDate(day, month int) string {
-	now := time.Now()
-	year := now.Year()
-	if month > int(now.Month()) {
-		year--
+	return fmt.Sprintf("2025-%02d-%02d", month, day)
+}
+
+func TestExtractScheduleDateFromTitle_Year(t *testing.T) {
+	kyiv := time.FixedZone("EET", 2*60*60)
+	tests := []struct {
+		title     string
+		published time.Time
+		want      string
+	}{
+		{"Графік погодинних відключень (ГПВ) на 1 січня", time.Date(2026, 12, 31, 19, 50, 0, 0, kyiv), "2027-01-01"},
+		{"Графік на 2 січня", time.Date(2026, 12, 31, 23, 59, 0, 0, kyiv), "2027-01-02"},
+		{"Оновлено графік на 31 грудня", time.Date(2026, 12, 31, 16, 0, 0, 0, kyiv), "2026-12-31"},
+		{"Оновлено графік на 31 грудня", time.Date(2027, 1, 1, 0, 5, 0, 0, kyiv), "2026-12-31"},
+		{"Графік на 1 січня", time.Date(2027, 1, 1, 8, 0, 0, 0, kyiv), "2027-01-01"},
+		{"Графік на 1 грудня", time.Date(2026, 11, 30, 20, 0, 0, 0, kyiv), "2026-12-01"},
+		{"Графік на 5 листопада", time.Date(2026, 10, 31, 20, 0, 0, 0, kyiv), "2026-11-05"},
+		{"Графік на 30 листопада", time.Date(2026, 12, 1, 1, 0, 0, 0, kyiv), "2026-11-30"},
 	}
-	return fmt.Sprintf("%d-%02d-%02d", year, month, day)
+	for _, tt := range tests {
+		if got := ExtractScheduleDateFromTitle(tt.title, tt.published); got != tt.want {
+			t.Errorf("%q published %s = %q, want %q", tt.title, tt.published.Format(time.DateTime), got, tt.want)
+		}
+	}
+	if got := ExtractScheduleDateFromTitle("Графік на 5 травня", time.Time{}); got == "" || got[:2] != "20" {
+		t.Errorf("without the date of the post: %q", got)
+	}
 }
 
 func TestExtractScheduleDateFromTitle_ValidTitles(t *testing.T) {
@@ -45,7 +70,7 @@ func TestExtractScheduleDateFromTitle_ValidTitles(t *testing.T) {
 
 	for _, tt := range tests {
 		expected := expectedScheduleDate(tt.day, tt.month)
-		got := ExtractScheduleDateFromTitle(tt.title)
+		got := ExtractScheduleDateFromTitle(tt.title, midYear)
 		if got != expected {
 			t.Errorf("ExtractScheduleDateFromTitle(%q) = %q, want %q", tt.title, got, expected)
 		}
@@ -69,7 +94,7 @@ func TestExtractScheduleDateFromTitle_Typos(t *testing.T) {
 
 	for _, tt := range tests {
 		expected := expectedScheduleDate(tt.day, tt.month)
-		got := ExtractScheduleDateFromTitle(tt.title)
+		got := ExtractScheduleDateFromTitle(tt.title, midYear)
 		if got != expected {
 			t.Errorf("%s: ExtractScheduleDateFromTitle(%q) = %q, want %q", tt.desc, tt.title, got, expected)
 		}
@@ -100,7 +125,7 @@ func TestExtractScheduleDateFromTitle_EdgeCases(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		got := ExtractScheduleDateFromTitle(tt.title)
+		got := ExtractScheduleDateFromTitle(tt.title, midYear)
 		if tt.isEmpty {
 			if got != "" {
 				t.Errorf("%s: ExtractScheduleDateFromTitle(%q) = %q, want empty string", tt.desc, tt.title, got)
