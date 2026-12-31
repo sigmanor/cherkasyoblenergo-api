@@ -1,3 +1,10 @@
+## [2.9.1](https://github.com/Sigmanor/cherkasyoblenergo-api/compare/v2.9.0...v2.9.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* use the next year for schedules of early January ([06ab54d](https://github.com/Sigmanor/cherkasyoblenergo-api/commit/06ab54ddcba3b2e04e67ddb8f7afecfadb50bd75))
+
 # [2.9.0](https://github.com/Sigmanor/cherkasyoblenergo-api/compare/v2.8.3...v2.9.0) (2026-12-24)
 
 
