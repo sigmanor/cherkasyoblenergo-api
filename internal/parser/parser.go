@@ -315,7 +315,7 @@ func buildScheduleFromNews(news scheduleNews) (models.Schedule, bool) {
 	sch.NewsID = news.ID
 	sch.Title = news.Title
 	sch.Date = news.Date
-	sch.ScheduleDate = utils.ExtractScheduleDateFromTitle(news.Title)
+	sch.ScheduleDate = utils.ExtractScheduleDateFromTitle(news.Title, news.Date)
 	return sch, true
 }
 
@@ -467,7 +467,7 @@ func fetchScheduleNews(ctx context.Context, client *http.Client, listURL string)
 		}
 
 		hasScheduleTitle := containsScheduleKeywords(post.Title) &&
-			utils.ExtractScheduleDateFromTitle(post.Title) != ""
+			utils.ExtractScheduleDateFromTitle(post.Title, time.Now()) != ""
 		if !hasScheduleTitle && nowFunc().Sub(parsedDate) > bodyCheckWindow {
 			continue
 		}
